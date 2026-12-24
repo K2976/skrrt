@@ -13,9 +13,11 @@ final class NetworkStatus: ObservableObject {
     @Published private(set) var vpnIsOn: Bool
     @Published private(set) var normalAddress: Address
     @Published private(set) var vpnAddress: Address
+    @Published private var normalIsForcedIntoVPN = false
 
     private let monitor = NWPathMonitor()
     private var check: Task<Void, Never>?
+    private var watch: Task<Void, Never>?
 
     enum KillSwitchEffect: Equatable {
         case normalAppsUseVPN, normalAppsHaveNoInternet
@@ -24,7 +26,7 @@ final class NetworkStatus: ObservableObject {
     /// What the VPN app's own kill switch does to Normal apps, if it seems to be on.
     var killSwitch: KillSwitchEffect? {
         guard vpnIsOn else { return nil }
-        if normalAddress == .forcedThroughVPN { return .normalAppsUseVPN }
+        if normalIsForcedIntoVPN || normalAddress == .forcedThroughVPN { return .normalAppsUseVPN }
         if case .found = vpnAddress, normalAddress == .unavailable { return .normalAppsHaveNoInternet }
         return nil
     }
@@ -35,17 +37,23 @@ final class NetworkStatus: ObservableObject {
         self.vpnAddress = vpnAddress
     }
 
-    /// Call this each time the window opens.
-    func windowOpened() {
-        refreshAddresses()
-        guard monitor.pathUpdateHandler == nil else { return }
+    /// Call this once, when the app starts. The menu bar needs it even if the window never opens.
+    func startWatching() {
         monitor.pathUpdateHandler = { [weak self] _ in
-            Task { @MainActor in self?.networkChanged() }
+            Task { @MainActor in self?.look(networkChanged: true) }
         }
         monitor.start(queue: .main)
+        // Turning a kill switch on or off does not have to change the network path, so look again now and then.
+        watch = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                guard let self else { return }
+                if vpnIsOn { look() }
+            }
+        }
     }
 
-    /// Runs only when the window opens, when the VPN changes, or when the user asks.
+    /// Asks the services for the addresses. Runs only when the window opens, when the VPN changes, or when the user asks.
     func refreshAddresses() {
         check?.cancel()
         check = Task {
@@ -65,7 +73,15 @@ final class NetworkStatus: ObservableObject {
         }
     }
 
-    private func networkChanged() {
-        if (RouteFinder.mainRoutes().tunnel != nil) != vpnIsOn { refreshAddresses() }
+    /// Looks at the VPN and its kill switch without sending anything.
+    private func look(networkChanged: Bool = false) {
+        let vpn = RouteFinder.mainRoutes().tunnel != nil
+        let physical = AddressCheck.physical(in: monitor.currentPath.availableInterfaces)
+        let forced = vpn && physical.map { RouteFinder.isForcedIntoTunnel($0.name) } == true
+        let changed = vpn != vpnIsOn || forced != normalIsForcedIntoVPN
+        if vpn != vpnIsOn { vpnIsOn = vpn }
+        if forced != normalIsForcedIntoVPN { normalIsForcedIntoVPN = forced }
+        // The other kill switch warning comes from the address check, so only a new check can remove it.
+        if changed || (networkChanged && killSwitch != nil) { refreshAddresses() }
     }
 }

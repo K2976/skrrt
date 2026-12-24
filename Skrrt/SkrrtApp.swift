@@ -13,8 +13,14 @@ struct SkrrtApp: App {
 
     @StateObject private var controller = ExtensionController()
     @StateObject private var model = AppModel()
-    @StateObject private var network = NetworkStatus()
+    @StateObject private var network: NetworkStatus
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
+
+    init() {
+        let network = NetworkStatus()
+        network.startWatching()
+        _network = StateObject(wrappedValue: network)
+    }
 
     var body: some Scene {
         Window("Skrrt", id: Self.mainWindow) {
@@ -24,7 +30,7 @@ struct SkrrtApp: App {
                 }
                 .task {
                     controller.refresh()
-                    network.windowOpened()
+                    network.refreshAddresses()
                     await model.loadApps()
                 }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -36,11 +42,17 @@ struct SkrrtApp: App {
         }
         .defaultSize(width: 720, height: 860)
 
-        MenuBarExtra("Skrrt", systemImage: "arrow.triangle.branch") {
+        MenuBarExtra {
             MenuBarContent()
                 .environmentObject(controller)
                 .environmentObject(model)
                 .environmentObject(network)
+        } label: {
+            if network.killSwitch == nil {
+                Label("Skrrt", systemImage: "arrow.triangle.branch")
+            } else {
+                Label("Skrrt has a warning", systemImage: "exclamationmark.triangle")
+            }
         }
 
         Settings {

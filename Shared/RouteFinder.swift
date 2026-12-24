@@ -22,9 +22,16 @@ nonisolated enum RouteFinder {
         return MainRoutes(tunnel: lower.name, tunnelHasIPv6: interface(toward: ipv6)?.name == lower.name)
     }
 
+    /// True if macOS would send a connection tied to this interface through a tunnel anyway.
+    /// A VPN's own kill switch does that.
+    static func isForcedIntoTunnel(_ interface: String) -> Bool {
+        self.interface(toward: lowerHalf, tiedTo: interface)?.isTunnel == true
+    }
+
     /// Asks the kernel which interface it would use. Connecting a UDP socket sends no packets.
     /// This skips the IPv6 default routes that idle utun interfaces always have.
-    static func interface(toward address: String) -> (name: String, isTunnel: Bool)? {
+    /// - Parameter tiedTo: an interface to tie the socket to. Only for IPv4 addresses.
+    static func interface(toward address: String, tiedTo: String? = nil) -> (name: String, isTunnel: Bool)? {
         var hints = addrinfo()
         hints.ai_flags = AI_NUMERICHOST
         hints.ai_socktype = SOCK_DGRAM
@@ -35,6 +42,11 @@ nonisolated enum RouteFinder {
         let descriptor = socket(target.ai_family, SOCK_DGRAM, 0)
         guard descriptor >= 0 else { return nil }
         defer { close(descriptor) }
+        if let tiedTo {
+            var index = if_nametoindex(tiedTo)
+            guard index != 0, setsockopt(descriptor, IPPROTO_IP, IP_BOUND_IF, &index,
+                                         socklen_t(MemoryLayout.size(ofValue: index))) == 0 else { return nil }
+        }
         guard connect(descriptor, target.ai_addr, target.ai_addrlen) == 0 else { return nil }
 
         var local = sockaddr_storage()

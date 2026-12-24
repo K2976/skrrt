@@ -29,23 +29,27 @@ struct Notice: Identifiable {
         notices.append(Notice(
             id: "early", title: "Rules are not applied yet",
             text: "This early build saves your choices but does not control any traffic."))
-        switch killSwitch {
-        case .normalAppsUseVPN:
-            notices.append(Notice(
-                id: "kill", title: "Normal apps are using the VPN",
-                text: "Your VPN app's own kill switch sends everything through the VPN. Turn it off in the VPN app if Normal apps should use your normal connection."))
-        case .normalAppsHaveNoInternet:
-            notices.append(Notice(
-                id: "kill", title: "Normal apps have no internet",
-                text: "Your VPN app's own kill switch is probably blocking them. Turn it off in the VPN app if you want Normal apps to work."))
-        case nil: break
-        }
+        if let killSwitch { notices.append(.killSwitch(killSwitch)) }
         if !appsToRestart.isEmpty {
             notices.append(Notice(
                 id: "restart", title: "Quit and reopen \(appsToRestart.formatted(.list(type: .and)))",
                 text: "Connections that were already open may still use the old route."))
         }
         return notices
+    }
+
+    /// Also shown in the menu bar.
+    static func killSwitch(_ effect: NetworkStatus.KillSwitchEffect) -> Notice {
+        switch effect {
+        case .normalAppsUseVPN:
+            Notice(
+                id: "kill", title: "Normal apps are using the VPN",
+                text: "Your VPN app's own kill switch sends everything through the VPN. Turn it off in the VPN app if Normal apps should use your normal connection.")
+        case .normalAppsHaveNoInternet:
+            Notice(
+                id: "kill", title: "Normal apps have no internet",
+                text: "Your VPN app's own kill switch is probably blocking them. Turn it off in the VPN app if you want Normal apps to work.")
+        }
     }
 }
 

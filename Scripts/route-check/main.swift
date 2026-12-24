@@ -22,6 +22,9 @@ let tunnel = routes.tunnel.flatMap { name in everything.first { $0.name == name 
 
 print("VPN:                \(routes.tunnel.map { "on, \($0), IPv6 in tunnel: \(routes.tunnelHasIPv6 ? "yes" : "no")" } ?? "off")")
 print("Physical interface: \(physical.map { "\($0.name) (\($0.type))" } ?? "none found")")
+if let physical {
+    print("Kill switch check:  \(RouteFinder.isForcedIntoTunnel(physical.name) ? "macOS forces \(physical.name) into the tunnel" : "\(physical.name) is free")")
+}
 if routes.tunnel != nil, tunnel == nil { print("Problem: the Network framework does not list the tunnel") }
 
 for (family, host) in [("IPv4", "1.1.1.1"), ("IPv6", "2606:4700:4700::1111")] {

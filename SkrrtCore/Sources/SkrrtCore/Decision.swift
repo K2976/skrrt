@@ -13,6 +13,7 @@ public enum VPNState: Equatable, Sendable {
 public enum Decision: Equatable, Sendable {
     case leaveAlone
     case carryOnTunnel
+    /// If a VPN's own kill switch forces this into the tunnel, it stays open and the app shows a warning.
     case carryOnPhysical
     case close
 }

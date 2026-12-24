@@ -52,8 +52,12 @@ nonisolated enum AddressCheck {
 
     /// The best interface that is not a tunnel.
     static func physicalInterface() async -> NWInterface? {
+        await physical(in: interfaces())
+    }
+
+    static func physical(in interfaces: [NWInterface]) -> NWInterface? {
         // Choose by type. A path monitor that prohibits tunnels still lists them, and lists them first.
-        await interfaces().first { [.wiredEthernet, .wifi, .cellular].contains($0.type) }
+        interfaces.first { [.wiredEthernet, .wifi, .cellular].contains($0.type) }
     }
 
     /// The interfaces macOS can use now, best first. Includes tunnels.

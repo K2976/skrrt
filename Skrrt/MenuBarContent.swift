@@ -10,6 +10,12 @@ struct MenuBarContent: View {
     var body: some View {
         Text(controller.state.title)
         Text(network.vpnIsOn ? "VPN is on" : "VPN is off")
+        if let effect = network.killSwitch {
+            // The window explains it, because menus have no room for long text.
+            Button(action: openMainWindow) {
+                Label("Warning: \(Notice.killSwitch(effect).title)", systemImage: "exclamationmark.triangle")
+            }
+        }
         Divider()
         if !model.recent.isEmpty {
             Section("Recently used apps") {
@@ -23,12 +29,14 @@ struct MenuBarContent: View {
             Divider()
         }
         Button("Turn everything off") { Task { await controller.turnEverythingOff() } }
-        Button("Open Skrrt") {
-            openWindow(id: SkrrtApp.mainWindow)
-            NSApplication.shared.activate(ignoringOtherApps: true)
-        }
+        Button("Open Skrrt", action: openMainWindow)
         Divider()
         Button("Quit Skrrt") { NSApplication.shared.terminate(nil) }
+    }
+
+    private func openMainWindow() {
+        openWindow(id: SkrrtApp.mainWindow)
+        NSApplication.shared.activate(ignoringOtherApps: true)
     }
 
     private func rule(_ id: AppIdentity) -> Binding<Rule> {

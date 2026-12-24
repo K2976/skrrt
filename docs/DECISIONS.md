@@ -61,3 +61,10 @@
 - **Why:** with Proton VPN's kill switch on, macOS sends connections tied to Wi-Fi through the tunnel without an error. Without this check, Skrrt would show the VPN's address as the normal one.
 - **Limit:** Skrrt can only warn about this. Getting around it would need firewall rules, which this project does not use.
 - **Other option:** compare the two addresses. That fails when one of the checks gets no answer.
+
+## A VPN's kill switch may take Normal apps into the VPN
+- **What:** if a VPN's own kill switch forces Normal apps into the VPN, Skrrt lets their connections through and does not close them. A warning shows in the main window and the menu bar, and goes away by itself when the problem is gone.
+- **Why:** Normal is the default, so closing those connections would take most apps offline. The user's real address is not exposed, because the traffic stays inside the VPN.
+- **How:** while a VPN is on, Skrrt asks the kernel every 5 seconds where a connection tied to Wi-Fi or Ethernet would go. This sends no packets.
+- **Limit:** during that time, Normal does not mean "never the VPN". The warning says so.
+- **Other option:** close the connections of Normal apps until the kill switch is off.
