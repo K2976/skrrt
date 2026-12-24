@@ -40,3 +40,13 @@
 - **What:** release builds must use `-destination 'generic/platform=macOS'`.
 - **Why:** macOS 13 also runs on Intel Macs. Without that option, `xcodebuild` builds only for the chip of the Mac it runs on.
 - **Other option:** support Apple silicon only.
+
+## Bright paint with black text for the look
+- **What:** one marigold color with black tire marks, the same in light and dark mode. Everything else uses standard macOS controls.
+- **Why:** black on this color is always easy to read, and standard controls work with VoiceOver and the keyboard.
+- **Other option:** custom controls for the three choices.
+
+## The app never shows a rule that is not saved
+- **What:** a choice changes on screen only after the rules file is written.
+- **Why:** if saving fails, the user must not believe that an app is protected.
+- **Other option:** change it at once and show an error later.

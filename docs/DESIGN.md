@@ -15,6 +15,7 @@ An app opens a connection. Our extension sees it, checks the rule for that app, 
 
 - **Skrrt**: the SwiftUI app. It shows apps, rules and status.
 - **SkrrtExtension**: a system extension that sees new TCP and UDP connections.
+- **Shared**: code that both the app and the extension need: finding the VPN and checking an IP address.
 - **SkrrtCore**: a Swift package with the rules and decisions. It does no networking, so every decision can be unit tested.
 - **Probes**: two small test apps that show which IP address they get. They are never shipped.
 

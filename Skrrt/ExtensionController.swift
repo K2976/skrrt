@@ -16,11 +16,12 @@ final class ExtensionController: NSObject, ObservableObject {
 
     static let extensionID = "io.github.k2976.Skrrt.Extension"
 
-    @Published private(set) var state: State = .checking
+    @Published private(set) var state: State
     private var statusObserver: AnyCancellable?
-    private var installRequest: OSSystemExtensionRequest?
+    private var changeRequest: OSSystemExtensionRequest?
 
-    override init() {
+    init(state: State = .checking) {
+        self.state = state
         super.init()
         statusObserver = NotificationCenter.default
             .publisher(for: .NEVPNStatusDidChange)
@@ -37,7 +38,15 @@ final class ExtensionController: NSObject, ObservableObject {
         state = .checking
         let request = OSSystemExtensionRequest.activationRequest(
             forExtensionWithIdentifier: Self.extensionID, queue: .main)
-        installRequest = request
+        changeRequest = request
+        submit(request)
+    }
+
+    func uninstall() async {
+        await turnEverythingOff()
+        let request = OSSystemExtensionRequest.deactivationRequest(
+            forExtensionWithIdentifier: Self.extensionID, queue: .main)
+        changeRequest = request
         submit(request)
     }
 
@@ -131,10 +140,10 @@ extension ExtensionController: OSSystemExtensionRequestDelegate {
         didFinishWithResult result: OSSystemExtensionRequest.Result
     ) {
         // Status questions can end up here too. Refreshing for those would never stop.
-        guard request === installRequest else { return }
-        installRequest = nil
+        guard request === changeRequest else { return }
+        changeRequest = nil
         if result == .willCompleteAfterReboot {
-            state = .failed("Restart your Mac to finish installing the extension.")
+            state = .failed("Restart your Mac to finish changing the extension.")
         } else {
             refresh()
         }

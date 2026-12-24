@@ -32,6 +32,22 @@ In progress. The extension has not been signed or loaded yet.
 | Log names Safari, Chrome, WhatsApp and both probes | Not tested |
 | FaceTime, AirDrop, iPhone Mirroring, WhatsApp calls and the VPN still work | Not tested |
 
+## Stage 5: Screens (started early, because they need no extension)
+
+Checked on pictures drawn from the real views, in light and dark mode. The network addresses in them were made up.
+
+| Test | Result |
+|---|---|
+| Main window: not installed, waiting, off, on and error states | Pass |
+| Warnings: kill switch, app needs a restart, damaged rules, lost rules, extension is off | Pass |
+| No search results, several apps selected, first run, settings | Pass |
+| The list finds the apps on this Mac, including Safari | Pass |
+| A sandboxed program can read the app list and signatures | Pass |
+| Clicking through the app by hand, menu bar, open at login, uninstall | Not tested |
+| VoiceOver, keyboard only, larger text, Reduce Motion | Not tested |
+
+Known gap: Safari shows in the list, but its network process is still treated as an Apple service. A rule for Safari will not work until stage 3 settles this.
+
 ## Stage 3: Rules (started early, because it needs no extension)
 
 | Test | Result |
