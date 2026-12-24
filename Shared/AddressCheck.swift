@@ -8,6 +8,9 @@ nonisolated enum AddressCheck {
     struct Answer: Equatable, Sendable {
         let ip: String
         let country: String
+        /// True if the connection really ran through a tunnel, whatever interface was asked for.
+        /// A VPN's own kill switch makes macOS do that.
+        let usedTunnel: Bool
     }
 
     static func run(host: String = "1.1.1.1", through interface: NWInterface?) async -> Answer? {
@@ -19,6 +22,7 @@ nonisolated enum AddressCheck {
         let connection = NWConnection(host: NWEndpoint.Host(host), port: 443, using: parameters)
         defer { connection.cancel() }
 
+        nonisolated(unsafe) var usedTunnel = false
         let reply: Data? = await withCheckedContinuation { continuation in
             // Everything here runs on one queue, so the first result wins.
             nonisolated(unsafe) var waiting: CheckedContinuation<Data?, Never>? = continuation
@@ -29,7 +33,10 @@ nonisolated enum AddressCheck {
                     if done || error != nil || all.count > 65_536 { finish(all) } else { read(all) }
                 }
             }
-            connection.stateUpdateHandler = { if case .failed = $0 { finish(nil) } }
+            connection.stateUpdateHandler = { state in
+                if case .ready = state { usedTunnel = connection.currentPath?.usesInterfaceType(.other) ?? false }
+                if case .failed = state { finish(nil) }
+            }
             connection.start(queue: queue)
             let request = "GET /cdn-cgi/trace HTTP/1.1\r\nHost: one.one.one.one\r\nConnection: close\r\n\r\n"
             connection.send(content: Data(request.utf8), completion: .contentProcessed { if $0 != nil { finish(nil) } })
@@ -40,7 +47,7 @@ nonisolated enum AddressCheck {
         let lines = String(decoding: reply ?? Data(), as: UTF8.self).split(whereSeparator: \.isNewline)
         guard let ip = lines.first(where: { $0.hasPrefix("ip=") })?.dropFirst(3) else { return nil }
         let country = lines.first { $0.hasPrefix("loc=") }?.dropFirst(4) ?? "?"
-        return Answer(ip: String(ip), country: String(country))
+        return Answer(ip: String(ip), country: String(country), usedTunnel: usedTunnel)
     }
 
     /// The best interface that is not a tunnel.

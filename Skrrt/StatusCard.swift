@@ -96,6 +96,7 @@ extension NetworkStatus.Address {
         case .unknown: "Not checked"
         case .checking: "Checking"
         case .unavailable: "No connection"
+        case .forcedThroughVPN: "Forced through VPN"
         case .found(let ip): ip
         }
     }

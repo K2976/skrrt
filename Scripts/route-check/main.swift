@@ -10,7 +10,9 @@ var labels: [String: String] = [:]
     guard let answer = await AddressCheck.run(host: host, through: interface) else { return "no connection" }
     let label = labels[answer.ip] ?? "IP-\(labels.count + 1)"
     labels[answer.ip] = label
-    return "\(label) (\(answer.country))"
+    let isTiedToPhysical = interface.map { $0.type != .other } ?? false
+    let warning = isTiedToPhysical && answer.usedTunnel ? ", but macOS sent it through the tunnel" : ""
+    return "\(label) (\(answer.country))\(warning)"
 }
 
 let routes = RouteFinder.mainRoutes()

@@ -15,7 +15,7 @@ Skrrt is not a VPN. It is meant to sit beside the VPN app you already use and gi
 ## Known limits
 
 - DNS lookups go through a shared macOS service. Normal apps may use the VPN's DNS, and a blocked VPN app may still reveal site names.
-- If your VPN app has its own kill switch turned on, Normal apps will probably lose internet.
+- If your VPN app has its own kill switch turned on, Normal apps will use the VPN too, or lose internet.
 
 ## Privacy
 

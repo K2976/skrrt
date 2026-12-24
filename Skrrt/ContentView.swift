@@ -36,7 +36,7 @@ struct ContentView: View {
 
     private var notices: [Notice] {
         Notice.current(
-            killSwitchSeemsOn: network.killSwitchSeemsOn, problem: model.rulesProblem,
+            killSwitch: network.killSwitch, problem: model.rulesProblem,
             appsToRestart: model.needRestart.compactMap { model.app($0)?.name }.sorted()
         )
     }

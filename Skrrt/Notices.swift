@@ -7,7 +7,7 @@ struct Notice: Identifiable {
     let text: String
 
     static func current(
-        killSwitchSeemsOn: Bool, problem: AppModel.RulesProblem?, appsToRestart: [String]
+        killSwitch: NetworkStatus.KillSwitchEffect?, problem: AppModel.RulesProblem?, appsToRestart: [String]
     ) -> [Notice] {
         var notices: [Notice] = []
         switch problem {
@@ -29,10 +29,16 @@ struct Notice: Identifiable {
         notices.append(Notice(
             id: "early", title: "Rules are not applied yet",
             text: "This early build saves your choices but does not control any traffic."))
-        if killSwitchSeemsOn {
+        switch killSwitch {
+        case .normalAppsUseVPN:
+            notices.append(Notice(
+                id: "kill", title: "Normal apps are using the VPN",
+                text: "Your VPN app's own kill switch sends everything through the VPN. Turn it off in the VPN app if Normal apps should use your normal connection."))
+        case .normalAppsHaveNoInternet:
             notices.append(Notice(
                 id: "kill", title: "Normal apps have no internet",
                 text: "Your VPN app's own kill switch is probably blocking them. Turn it off in the VPN app if you want Normal apps to work."))
+        case nil: break
         }
         if !appsToRestart.isEmpty {
             notices.append(Notice(

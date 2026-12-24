@@ -55,3 +55,9 @@
 - **What:** the physical interface is the first Wi-Fi, Ethernet or cellular interface that macOS lists.
 - **Why:** a path monitor told to avoid tunnels still lists the tunnel, and lists it first. In a test with a VPN on, that made the VPN look like the normal connection.
 - **Other option:** choose by name, such as `en0`. Names differ between Macs.
+
+## Check which way a connection really went
+- **What:** after connecting, Skrrt asks the connection itself if it runs through a tunnel. It does not trust the interface that it asked for.
+- **Why:** with Proton VPN's kill switch on, macOS sends connections tied to Wi-Fi through the tunnel without an error. Without this check, Skrrt would show the VPN's address as the normal one.
+- **Limit:** Skrrt can only warn about this. Getting around it would need firewall rules, which this project does not use.
+- **Other option:** compare the two addresses. That fails when one of the checks gets no answer.

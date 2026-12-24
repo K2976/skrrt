@@ -28,7 +28,9 @@ In progress. The extension has not been signed or loaded yet.
 | Route check with Proton VPN on: a connection tied to Wi-Fi shows the normal address, IPv4 and IPv6 | Pass, 4 of 4 runs |
 | Route check with Proton VPN on: a connection tied to the tunnel shows the VPN's address, IPv4 | Pass, 4 of 4 runs |
 | Route check with Proton VPN on: IPv6 tied to the tunnel | No connection. This tunnel has no IPv6 |
-| Route check with Proton VPN's kill switch on | Not tested |
+| Route check with Proton VPN's kill switch on: a connection tied to Wi-Fi | **Goes through the VPN**, in every run. A plain socket tied to Wi-Fi does the same |
+| Route check with Proton VPN's kill switch on: a connection tied to the tunnel, IPv4 | Works in 5 of 6 runs. One run had no connection while other checks ran at the same time. Cause unknown |
+| Skrrt notices that macOS forced a connection through the tunnel | Pass with the kill switch on. No false alarm with it off: not tested |
 | Extension installs, turns on, turns off, survives a restart | Not tested |
 | "Turn everything off" with a running extension | Not tested |
 | UDP is really left alone by the extension | Not tested |

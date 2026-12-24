@@ -5,6 +5,8 @@ import Network
 final class NetworkStatus: ObservableObject {
     enum Address: Equatable {
         case unknown, checking, unavailable
+        /// The check was tied to Wi-Fi or Ethernet, but macOS sent it through the VPN.
+        case forcedThroughVPN
         case found(String)
     }
 
@@ -15,10 +17,16 @@ final class NetworkStatus: ObservableObject {
     private let monitor = NWPathMonitor()
     private var check: Task<Void, Never>?
 
-    /// The VPN is on and its address works, but the normal connection gets nothing.
-    var killSwitchSeemsOn: Bool {
-        guard case .found = vpnAddress else { return false }
-        return vpnIsOn && normalAddress == .unavailable
+    enum KillSwitchEffect: Equatable {
+        case normalAppsUseVPN, normalAppsHaveNoInternet
+    }
+
+    /// What the VPN app's own kill switch does to Normal apps, if it seems to be on.
+    var killSwitch: KillSwitchEffect? {
+        guard vpnIsOn else { return nil }
+        if normalAddress == .forcedThroughVPN { return .normalAppsUseVPN }
+        if case .found = vpnAddress, normalAddress == .unavailable { return .normalAppsHaveNoInternet }
+        return nil
     }
 
     init(vpnIsOn: Bool = false, normalAddress: Address = .unknown, vpnAddress: Address = .unknown) {
@@ -52,7 +60,7 @@ final class NetworkStatus: ObservableObject {
             async let vpn = tunnel == nil ? nil : AddressCheck.run(through: tunnel)
             let answers = await (normal, vpn)
             guard !Task.isCancelled else { return }
-            normalAddress = answers.0.map { .found($0.ip) } ?? .unavailable
+            normalAddress = answers.0.map { $0.usedTunnel ? .forcedThroughVPN : .found($0.ip) } ?? .unavailable
             vpnAddress = answers.1.map { .found($0.ip) } ?? .unavailable
         }
     }
