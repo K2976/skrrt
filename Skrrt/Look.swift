@@ -69,7 +69,8 @@ struct PillButtonStyle: ButtonStyle {
             .background {
                 switch look {
                 case .rubber: Capsule().fill(.black)
-                case .outline: Capsule().inset(by: 1).stroke(.black, style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+                // Two filled shapes, because a stroked capsule draws small corners at its ends.
+                case .outline: Capsule().fill(.black).overlay(Capsule().fill(Color.paint).padding(2))
                 case .paint: Capsule().fill(Color.paint)
                 }
             }
