@@ -14,7 +14,7 @@ var labels: [String: String] = [:]
 }
 
 let routes = RouteFinder.mainRoutes()
-let physical = await AddressCheck.interfaces(withoutTunnels: true).first
+let physical = await AddressCheck.physicalInterface()
 let everything = await AddressCheck.interfaces()
 let tunnel = routes.tunnel.flatMap { name in everything.first { $0.name == name } }
 

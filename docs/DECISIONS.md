@@ -50,3 +50,8 @@
 - **What:** a choice changes on screen only after the rules file is written.
 - **Why:** if saving fails, the user must not believe that an app is protected.
 - **Other option:** change it at once and show an error later.
+
+## Find Wi-Fi and Ethernet by interface type
+- **What:** the physical interface is the first Wi-Fi, Ethernet or cellular interface that macOS lists.
+- **Why:** a path monitor told to avoid tunnels still lists the tunnel, and lists it first. In a test with a VPN on, that made the VPN look like the normal connection.
+- **Other option:** choose by name, such as `en0`. Names differ between Macs.

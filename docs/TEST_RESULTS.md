@@ -25,7 +25,10 @@ In progress. The extension has not been signed or loaded yet.
 | App runs on an Intel Mac | Not tested |
 | Probes report an address over TCP and UDP, IPv4 and IPv6, by number and by name, VPN off | Pass |
 | Route check says "VPN off" while idle `utun` interfaces exist, and agrees with `route get` | Pass |
-| Route check with a VPN on, and with its kill switch on | Not tested |
+| Route check with Proton VPN on: a connection tied to Wi-Fi shows the normal address, IPv4 and IPv6 | Pass, 4 of 4 runs |
+| Route check with Proton VPN on: a connection tied to the tunnel shows the VPN's address, IPv4 | Pass, 4 of 4 runs |
+| Route check with Proton VPN on: IPv6 tied to the tunnel | No connection. This tunnel has no IPv6 |
+| Route check with Proton VPN's kill switch on | Not tested |
 | Extension installs, turns on, turns off, survives a restart | Not tested |
 | "Turn everything off" with a running extension | Not tested |
 | UDP is really left alone by the extension | Not tested |

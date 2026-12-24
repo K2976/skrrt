@@ -43,9 +43,15 @@ nonisolated enum AddressCheck {
         return Answer(ip: String(ip), country: String(country))
     }
 
-    /// The interfaces macOS would use now, best first.
-    static func interfaces(withoutTunnels: Bool = false) async -> [NWInterface] {
-        let monitor = withoutTunnels ? NWPathMonitor(prohibitedInterfaceTypes: [.other, .loopback]) : NWPathMonitor()
+    /// The best interface that is not a tunnel.
+    static func physicalInterface() async -> NWInterface? {
+        // Choose by type. A path monitor that prohibits tunnels still lists them, and lists them first.
+        await interfaces().first { [.wiredEthernet, .wifi, .cellular].contains($0.type) }
+    }
+
+    /// The interfaces macOS can use now, best first. Includes tunnels.
+    static func interfaces() async -> [NWInterface] {
+        let monitor = NWPathMonitor()
         defer { monitor.cancel() }
         return await withCheckedContinuation { continuation in
             nonisolated(unsafe) var waiting: CheckedContinuation<[NWInterface], Never>? = continuation

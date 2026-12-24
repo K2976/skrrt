@@ -45,7 +45,7 @@ final class NetworkStatus: ObservableObject {
             vpnIsOn = routes.tunnel != nil
             normalAddress = .checking
             vpnAddress = vpnIsOn ? .checking : .unavailable
-            let physical = await AddressCheck.interfaces(withoutTunnels: true).first
+            let physical = await AddressCheck.physicalInterface()
             let tunnel = await AddressCheck.interfaces().first { $0.name == routes.tunnel }
             // Without an interface there is nothing to tie the check to, so there is no honest answer.
             async let normal = physical == nil ? nil : AddressCheck.run(through: physical)
