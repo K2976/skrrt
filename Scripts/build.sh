@@ -40,11 +40,17 @@ if [ "$1" = "--check" ]; then
   exit "$failed"
 fi
 
+# Signing is set up in Xcode. This script never creates certificates or profiles.
+compile ProbeA & probe_a=$!
+compile ProbeB & probe_b=$!
 # macOS only replaces an installed extension when the build number goes up.
-compile Skrrt -allowProvisioningUpdates CURRENT_PROJECT_VERSION="$(date +%Y%m%d%H%M)"
+compile Skrrt CURRENT_PROJECT_VERSION="$(date +%Y%m%d%H%M)"
+wait "$probe_a"
+wait "$probe_b"
 app="/Applications/Skrrt.app"
 pkill -x Skrrt || true
 rm -rf "$app"
 ditto "build/Skrrt/Build/Products/Debug/Skrrt.app" "$app"
 open "$app"
 echo "Installed and opened $app"
+echo "Probes: build/ProbeA/Build/Products/Debug/ProbeA.app and build/ProbeB/Build/Products/Debug/ProbeB.app"

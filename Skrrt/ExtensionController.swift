@@ -18,6 +18,7 @@ final class ExtensionController: NSObject, ObservableObject {
 
     @Published private(set) var state: State = .checking
     private var statusObserver: AnyCancellable?
+    private var installRequest: OSSystemExtensionRequest?
 
     override init() {
         super.init()
@@ -34,7 +35,10 @@ final class ExtensionController: NSObject, ObservableObject {
 
     func install() {
         state = .checking
-        submit(.activationRequest(forExtensionWithIdentifier: Self.extensionID, queue: .main))
+        let request = OSSystemExtensionRequest.activationRequest(
+            forExtensionWithIdentifier: Self.extensionID, queue: .main)
+        installRequest = request
+        submit(request)
     }
 
     func turnOn() async {
@@ -126,6 +130,9 @@ extension ExtensionController: OSSystemExtensionRequestDelegate {
         _ request: OSSystemExtensionRequest,
         didFinishWithResult result: OSSystemExtensionRequest.Result
     ) {
+        // Status questions can end up here too. Refreshing for those would never stop.
+        guard request === installRequest else { return }
+        installRequest = nil
         if result == .willCompleteAfterReboot {
             state = .failed("Restart your Mac to finish installing the extension.")
         } else {
