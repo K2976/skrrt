@@ -39,5 +39,8 @@ In progress. The extension has not been signed or loaded yet.
 | Unit tests for every row of the rule table, IPv6, local network, app matching and broken rule files | Pass |
 | Identification of running WhatsApp and Safari from their signatures | Pass |
 | Identification of Chrome's helpers on a running Chrome | Not tested |
+| Proton VPN, WireGuard, Tailscale and unbraid are recognised as VPN software | Pass |
+| OpenVPN Connect is recognised as VPN software | Not tested, its app could not be read |
+| FaceTime, Phone, iPhone Mirroring and Finder are on the never-touch list, Mail and Safari are not | Pass |
 
 Safari's network process on macOS 27.3 is `com.apple.WebKit.Networking`. It is signed by Apple and lies outside Safari's app folder. What a real connection reports is not known yet.

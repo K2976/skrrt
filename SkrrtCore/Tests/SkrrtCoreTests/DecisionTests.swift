@@ -38,6 +38,8 @@ func ruleTable(rule: Rule, vpn: VPNState, expected: Decision) {
     process(canProvideVPN: true),
     process(.apple, "com.apple.apsd", path: "/System/Library/PrivateFrameworks/ApplePushService.framework/apsd"),
     process(.apple, "com.apple.finder", path: "/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder"),
+    process(.apple, "com.apple.FaceTime", path: "/System/Applications/FaceTime.app/Contents/MacOS/FaceTime"),
+    process(.apple, "com.apple.ScreenContinuity", path: "/System/Applications/iPhone Mirroring.app/Contents/MacOS/iPhone Mirroring"),
 ])
 func neverTouch(program: SourceProcess) {
     for rule in Rule.allCases {

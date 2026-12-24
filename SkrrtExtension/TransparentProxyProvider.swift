@@ -5,6 +5,9 @@ import os
 /// Stage 1: sees every new connection and leaves all of them alone.
 final class TransparentProxyProvider: NETransparentProxyProvider {
     private let log = Logger(subsystem: "io.github.k2976.Skrrt.Extension", category: "proxy")
+    #if DEBUG
+    private let logQueue = DispatchQueue(label: "io.github.k2976.Skrrt.Extension.log", qos: .utility)
+    #endif
 
     override func startProxy(options: [String: Any]? = nil, completionHandler: @escaping (Error?) -> Void) {
         let settings = NETransparentProxyNetworkSettings(tunnelRemoteAddress: "127.0.0.1")
@@ -35,14 +38,20 @@ final class TransparentProxyProvider: NETransparentProxyProvider {
     // where returning false means "leave alone" for TCP and UDP.
     override func handleNewFlow(_ flow: NEAppProxyFlow) -> Bool {
         #if DEBUG
-        let process = SourceApp.process(for: flow.metaData)
-        log.debug("""
-            \(flow is NEAppProxyUDPFlow ? "UDP" : "TCP", privacy: .public) \
-            reported=\(flow.metaData.sourceAppSigningIdentifier, privacy: .public) \
-            process=\(process?.identity.rawValue ?? "unknown", privacy: .public) \
-            app=\(process?.enclosingApp?.rawValue ?? "none", privacy: .public) \
-            role=\(process.map { "\($0.role)" } ?? "unknown", privacy: .public)
-            """)
+        // Reading a signature takes milliseconds, so it must not hold up the connection.
+        let kind = flow is NEAppProxyUDPFlow ? "UDP" : "TCP"
+        let reported = flow.metaData.sourceAppSigningIdentifier
+        let token = flow.metaData.sourceAppAuditToken
+        logQueue.async { [log] in
+            let process = token.flatMap(SourceProcess.init(auditToken:))
+            log.debug("""
+                \(kind, privacy: .public) \
+                reported=\(reported, privacy: .public) \
+                process=\(process?.identity.rawValue ?? "unknown", privacy: .public) \
+                app=\(process?.enclosingApp?.rawValue ?? "none", privacy: .public) \
+                role=\(process.map { "\($0.role)" } ?? "unknown", privacy: .public)
+                """)
+        }
         #endif
         return false
     }

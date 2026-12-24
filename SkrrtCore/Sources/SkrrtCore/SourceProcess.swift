@@ -64,7 +64,8 @@ public struct SourceProcess: Sendable {
             role = .skrrt
         } else if canProvideVPN, signature.signer != .nobody {
             role = .vpnSoftware
-        } else if signature.signer == .apple, appPath == nil || path.hasPrefix("/System/Library/") {
+        } else if signature.signer == .apple,
+                  appPath == nil || path.hasPrefix("/System/Library/") || Self.appleServiceApps.contains(signature.signingID) {
             // Finder and many system helpers are .app bundles in /System/Library.
             // Safari's network process lands here too. That is decided after we have
             // logged what macOS really reports for its connections.
@@ -73,6 +74,11 @@ public struct SourceProcess: Sendable {
             role = .app
         }
     }
+
+    /// Apps that are the front of an Apple service: calls and iPhone Mirroring.
+    private static let appleServiceApps: Set = [
+        "com.apple.FaceTime", "com.apple.mobilephone", "com.apple.ScreenContinuity",
+    ]
 
     /// "/Applications/A.app/Contents/Helpers/B.app/Contents/MacOS/B" gives "/Applications/A.app".
     public static func outermostApp(of path: String) -> String? {
