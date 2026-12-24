@@ -1,15 +1,10 @@
 # Skrrt website
 
-Plain HTML, CSS and two small scripts. No framework, no packages, no build step.
+Plain HTML, CSS and three small scripts. No framework, no packages, no build step.
 
 ## See it on your Mac
 
-```
-cd webpage
-python3 -m http.server 8000
-```
-
-Then open http://localhost:8000. The download buttons only work after the site is on Vercel.
+Double-click `index.html`. The download buttons only work after the site is on Vercel.
 
 ## Put it online
 
@@ -45,7 +40,14 @@ The DMG link always points to the newest GitHub release, as long as each release
 
 - **Tyre mark:** the name is the sound of a fast turn. All movement comes from that idea.
 - **Reduce Motion:** visitors who turn it on see the finished picture, with no movement.
-- **No outside requests:** the font is stored here, so the page matches the promise of no tracking.
+- **One font per job:** Anybody for headlines, Overpass (based on American road signs) for reading and buttons, Sedgwick Ave Display for short handwritten notes, and the Mac system font inside app windows.
+- **No outside requests:** the fonts are stored here, so the page matches the promise of no tracking.
 - **Links are redirects:** one file to edit, and `/download` can be shared and never changes.
 
-The font is Anybody, under the SIL Open Font License (`assets/OFL.txt`).
+## Fonts
+
+All three are under the SIL Open Font License (`assets/OFL.txt`). They sit inside `fonts.css` as text, because Safari does not load separate font files when a page is opened from disk. To replace one, run `base64 -i NewFont.woff2` and paste the result into its `src` line.
+
+## Logos
+
+The Chrome, Slack, WhatsApp and Steam logos belong to their owners. They only show which app a row is about, and the footer says so.

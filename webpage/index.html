@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFC21A">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/Anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion")</script>
 </head>
@@ -33,6 +33,10 @@
     <path d="M52-9h46v6H52zM52 3h46v6H52zM-46-9H2v6h-48zM-46 3H2v6h-48zM-100-9h18v6h-18zM-100 3h18v6h-18z" fill="#ffc21a"/>
     <path d="M80-38l12 12-5 4-13-11zM80 38l12-12-5-4-13 11z" fill="#ffc21a"/>
     <path class="brake" d="M-102-38h9v18h-9zM-102 20h9v18h-9z" fill="#c81e1e"/>
+  </symbol>
+  <symbol id="sign" viewBox="0 0 160 160">
+    <rect x="26" y="26" width="108" height="108" rx="13" transform="rotate(45 80 80)" fill="#ffc21a"/>
+    <rect x="32" y="32" width="96" height="96" rx="8" transform="rotate(45 80 80)" fill="none" stroke="#000" stroke-width="4"/>
   </symbol>
 </svg>
 
@@ -72,7 +76,7 @@
       </linearGradient>
       <g mask="url(#ink)"><path class="blocks" d="M-2600 111.5H-120A72.5 72.5 0 0 1 -47.5 184V322M-2600 84.5H-120A99.5 99.5 0 0 1 -20.5 184V322M-2600 43.5H-120A140.5 140.5 0 0 1 20.5 184V322M-2600 16.5H-120A167.5 167.5 0 0 1 47.5 184V322"/><path d="M-2600 102.3H-120A81.7 81.7 0 0 1 -38.3 184V322M-2600 93.7H-120A90.3 90.3 0 0 1 -29.7 184V322M-2600 34.3H-120A149.7 149.7 0 0 1 29.7 184V322M-2600 25.7H-120A158.3 158.3 0 0 1 38.3 184V322"/></g>
       <g id="car-hero" transform="translate(0 322) rotate(90)"><use href="#car" x="-104" y="-56" width="208" height="112"/></g>
-      <g id="smoke"></g>
+      <g class="smoke" id="smoke"></g>
     </svg>
   </div>
 
@@ -87,7 +91,7 @@
         </label>
       </div>
       <fieldset data-road="tunnel" aria-label="Chrome">
-        <span class="tile" aria-hidden="true">C</span>
+        <img class="tile" src="assets/app-chrome.svg" alt="" width="44" height="44">
         <p class="app"><b>Chrome</b> <output>Goes through the VPN</output></p>
         <div class="lane-small" aria-hidden="true"><span class="mini"><svg><use href="#car"/></svg></span><span class="tunnel">VPN</span><span class="gate"></span></div>
         <div class="choice">
@@ -97,7 +101,7 @@
         </div>
       </fieldset>
       <fieldset data-road="tunnel" aria-label="Slack">
-        <span class="tile" aria-hidden="true">S</span>
+        <img class="tile" src="assets/app-slack.svg" alt="" width="44" height="44">
         <p class="app"><b>Slack</b> <output>Goes through the VPN</output></p>
         <div class="lane-small" aria-hidden="true"><span class="mini"><svg><use href="#car"/></svg></span><span class="tunnel">VPN</span><span class="gate"></span></div>
         <div class="choice">
@@ -107,7 +111,7 @@
         </div>
       </fieldset>
       <fieldset data-road="open" aria-label="WhatsApp">
-        <span class="tile" aria-hidden="true">W</span>
+        <img class="tile" src="assets/app-whatsapp.svg" alt="" width="44" height="44">
         <p class="app"><b>WhatsApp</b> <output>Skips the VPN, uses normal Wi-Fi</output></p>
         <div class="lane-small" aria-hidden="true"><span class="mini"><svg><use href="#car"/></svg></span><span class="tunnel">VPN</span><span class="gate"></span></div>
         <div class="choice">
@@ -117,7 +121,7 @@
         </div>
       </fieldset>
       <fieldset data-road="blocked" aria-label="Steam">
-        <span class="tile" aria-hidden="true">S</span>
+        <img class="tile" src="assets/app-steam.svg" alt="" width="44" height="44">
         <p class="app"><b>Steam</b> <output>No connections at all</output></p>
         <div class="lane-small" aria-hidden="true"><span class="mini"><svg><use href="#car"/></svg></span><span class="tunnel">VPN</span><span class="gate"></span></div>
         <div class="choice">
@@ -154,20 +158,33 @@
   </section>
 
   <section class="plain-page" id="install">
-    <div class="page">
-      <h2>Install Skrrt</h2>
-      <div class="split">
-        <ol class="steps down">
-          <li><div><h3>Download and open Skrrt.dmg</h3><p>Use the <a href="/download">download link</a> on this page.</p></div></li>
-          <li><div><h3>Drag Skrrt into Applications</h3><p>It has to run from there, or macOS will not load its extension.</p></div></li>
-          <li><div><h3>Open Skrrt</h3><p>It explains each macOS prompt before the prompt appears.</p></div></li>
-          <li><div><h3>Approve the extension</h3><p>macOS asks for this in System Settings. Skrrt cannot see or sort any traffic until you approve it.</p></div></li>
-          <li><div><h3>Choose for your apps</h3><p>Pick VPN, Normal or Block. New connections follow your choice at once.</p></div></li>
+    <div class="page install">
+      <div class="route">
+        <h2>Install Skrrt</h2>
+        <ol>
+          <li><h3>Download and open Skrrt.dmg</h3><p>Use the <a href="/download">download link</a> on this page.</p></li>
+          <li><h3>Drag Skrrt into Applications</h3><p>It has to run from there, or macOS will not load its extension.</p></li>
+          <li><h3>Open Skrrt</h3><p>It explains each macOS prompt before the prompt appears.</p></li>
+          <li><h3>Approve the extension</h3><p>macOS asks for this in System Settings. Skrrt cannot see or sort any traffic until you approve it.</p></li>
+          <li><h3>Choose for your apps</h3><p>Pick VPN, Normal or Block. New connections follow your choice at once.</p></li>
         </ol>
-        <div class="off">
+      </div>
+      <div class="beside">
+        <div class="disk" id="disk">
+          <p class="hand">Try step 2 right here</p>
+          <div class="titlebar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Skrrt.dmg</strong></div>
+          <div class="tray">
+            <button type="button" class="drag" aria-describedby="disk-result"><img src="assets/icon.svg" alt="" width="96" height="96" draggable="false">Skrrt</button>
+            <svg class="arrows" viewBox="0 0 90 40" aria-hidden="true"><path d="M8 6l14 14L8 34M36 6l14 14-14 14M64 6l14 14-14 14"/></svg>
+            <div class="folder"><svg viewBox="0 0 96 96" aria-hidden="true"><path class="back" d="M6 24q0-8 8-8h22l9 9h37q8 0 8 8v44q0 8-8 8H14q-8 0-8-8z"/><path class="front" d="M6 38h84v39q0 8-8 8H14q-8 0-8-8z"/><path class="letter" d="M48 48L35 74M48 48l13 26M39 66h18"/></svg>Applications</div>
+          </div>
+          <p class="result" id="disk-result" role="status">Drag the icon onto the folder, or press it.</p>
+        </div>
+        <div class="exit">
           <h3>Turn it off or remove it</h3>
-          <p>Press “Turn everything off” in Skrrt. All apps go back to the usual macOS route. To remove Skrrt, move it from Applications to the Trash, and macOS offers to remove its extension.</p>
-          <p class="note">If Skrrt does not open, turn it off in System Settings:</p>
+          <p>Press “Turn everything off” in Skrrt. All apps go back to the usual macOS route.</p>
+          <p>To remove Skrrt, move it from Applications to the Trash, and macOS offers to remove its extension.</p>
+          <p>If Skrrt does not open, turn it off in System Settings:</p>
           <details>
             <summary>On macOS 15 or later</summary>
             <ol>
@@ -188,17 +205,34 @@
     </div>
   </section>
 
-  <section class="plain-page" id="questions">
+  <section class="night" id="limits">
     <div class="page">
-      <h2>What Skrrt cannot do, and other questions</h2>
-      <div class="split later">
-        <div class="limits">
-          <div><h3>Site name lookups are shared</h3><p>macOS looks up site names in one shared place. Normal apps may use the VPN’s lookup service, and a VPN app without internet may still reveal the names of sites it tries to reach.</p></div>
-          <div><h3>VPN kill switches win</h3><p>If your VPN app’s own kill switch is on, apps set to Normal will probably lose their internet.</p></div>
-          <div><h3>One VPN at a time</h3><p>Skrrt cannot send different apps through different VPNs.</p></div>
-        </div>
-        <div>
-          <details>
+      <h2>What Skrrt cannot do</h2>
+      <ul class="signs">
+        <li>
+          <svg viewBox="0 0 160 160" aria-hidden="true"><use href="#sign"/><path class="line" d="M54 50c0 28 26 24 26 46v18M106 50c0 28-26 24-26 46M66 102l14 15 14-15"/></svg>
+          <h3>Site name lookups are shared</h3><p>macOS looks up site names in one shared place. Normal apps may use the VPN’s lookup service, and a VPN app without internet may still reveal the names of sites it tries to reach.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 160 160" aria-hidden="true"><use href="#sign"/><path d="M56 60h9v56h-9zM95 60h9v56h-9z"/><path d="M42 64h76v22H42z"/><path class="stripe" d="M48 82l12-14h10L58 82zM70 82l12-14h10L80 82zM92 82l12-14h10l-12 14z"/></svg>
+          <h3>VPN kill switches win</h3><p>If your VPN app’s own kill switch is on, apps set to Normal will probably lose their internet.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 160 160" aria-hidden="true"><use href="#sign"/><path d="M50 114V80a30 30 0 0 1 60 0v34z"/><path class="stripe" d="M73 74l10-7h6v43H78V79l-5 3z"/></svg>
+          <h3>One VPN at a time</h3><p>Skrrt cannot send different apps through different VPNs.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="plain-page" id="questions">
+    <div class="page asked">
+      <div>
+        <h2>Questions</h2>
+        <p>Something else? <a href="https://github.com/K2976/skrrt/issues">Ask on GitHub</a>.</p>
+      </div>
+      <div>
+        <details>
             <summary>Is Skrrt a VPN?</summary>
             <p>No. It does not hide your address or encrypt anything by itself. You need a VPN app too, and Skrrt decides which of your apps use it.</p>
           </details>
@@ -222,26 +256,33 @@
             <summary>Is it really free?</summary>
             <p>Yes. There is no trial, account or paid version, and the source code is on <a href="https://github.com/K2976/skrrt">GitHub</a> under the MIT license.</p>
           </details>
-        </div>
       </div>
     </div>
   </section>
 
-  <section class="page end">
-    <h2>Give each app its own turn</h2>
-    <div class="get">
+  <section class="end" id="play">
+    <div class="page">
+      <h2>Give each app its own turn</h2>
+      <div class="get">
       <a class="button" href="/download">Download for Mac</a>
       <!-- APP STORE: delete this link if there is no listing on launch day -->
       <a class="button second" href="/app-store">Get it on the Mac App Store</a>
       <p>Free. macOS 13 or later, on Intel and Apple silicon.</p>
     </div>
+      <p class="loud" aria-hidden="true"><span>S</span><span>k</span><span>r</span><span>r</span><span>r</span><span>r</span><span>t</span></p>
+      <div class="toy-help">
+        <p class="hand"><span class="mouse">The car follows your pointer. Run over the letters.</span><span class="touch">Drag a finger across the letters to drive.</span></p>
+        <button type="button" class="button small" id="donut">Do a donut</button>
+      </div>
+    </div>
+    <canvas aria-hidden="true"></canvas>
+    <svg class="toy" aria-hidden="true"><g class="smoke"></g><g class="car"><use href="#car" x="-104" y="-56" width="208" height="112"/></g></svg>
   </section>
-  <p class="page loud" aria-hidden="true"><span>S</span><span>k</span><span>r</span><span>r</span><span>r</span><span>r</span><span>t</span></p>
 </main>
 
 <footer>
   <div class="page">
-    <span>Skrrt is open source under the MIT license.</span>
+    <span>Skrrt is open source under the MIT license. Chrome, Slack, WhatsApp and Steam belong to their owners and are not connected to Skrrt.</span>
     <a href="https://github.com/K2976/skrrt">Source code</a>
     <a href="https://github.com/K2976/skrrt/releases">Release notes</a>
     <a href="https://github.com/K2976/skrrt/issues">Report a problem</a>
@@ -250,6 +291,7 @@
 </footer>
 
 <script src="demo.js" defer></script>
+<script src="install.js" defer></script>
 <script src="motion.js" defer onerror="document.documentElement.classList.remove('motion')"></script>
 </body>
 </html>

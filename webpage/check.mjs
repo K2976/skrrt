@@ -47,7 +47,7 @@ for (const page of ["index.html", "privacy.html", "404.html"]) {
     }
   }
 }
-for (const [, url] of read("style.css").matchAll(/url\("([^"]*)"\)/g)) {
+for (const [, url] of (read("style.css") + read("fonts.css")).matchAll(/url\("([^"]*)"\)/g)) {
   if (!existsSync(at(url))) problems.push(`style.css uses a missing file: ${url}`);
 }
 if (!existsSync(at("assets/share.png"))) problems.push("assets/share.png is missing");
