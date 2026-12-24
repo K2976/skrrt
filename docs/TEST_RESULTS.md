@@ -21,6 +21,8 @@ In progress. The extension has not been signed or loaded yet.
 |---|---|
 | App, extension and both probes compile, Debug and Release | Pass |
 | App opens and does not crash, without signing | Pass |
+| Release build contains Intel and Apple silicon code | Pass |
+| App runs on an Intel Mac | Not tested |
 | Probes report an address over TCP and UDP, IPv4 and IPv6, by number and by name, VPN off | Pass |
 | Route check says "VPN off" while idle `utun` interfaces exist, and agrees with `route get` | Pass |
 | Route check with a VPN on, and with its kill switch on | Not tested |

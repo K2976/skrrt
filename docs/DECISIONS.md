@@ -37,6 +37,6 @@
 - **Other option:** match the start of the bundle ID. That would also match unrelated apps, and our own probes.
 
 ## Release builds run on Intel and Apple silicon
-- **What:** Release is built for `arm64` and `x86_64`.
-- **Why:** the current Xcode builds only for Apple silicon by default, but macOS 13 also runs on Intel Macs.
+- **What:** release builds must use `-destination 'generic/platform=macOS'`.
+- **Why:** macOS 13 also runs on Intel Macs. Without that option, `xcodebuild` builds only for the chip of the Mac it runs on.
 - **Other option:** support Apple silicon only.
