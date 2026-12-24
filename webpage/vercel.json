@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/download",
+      "destination": "https://github.com/K2976/skrrt/releases/latest/download/Skrrt.dmg",
+      "permanent": false
+    },
+    {
+      "source": "/app-store",
+      "destination": "https://apps.apple.com/app/id0000000000",
+      "permanent": false
+    }
+  ]
+}
