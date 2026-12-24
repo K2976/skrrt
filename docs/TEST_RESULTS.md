@@ -50,7 +50,10 @@ Checked on pictures drawn from the real views, in light and dark mode. The netwo
 | A sandboxed program can read the app list and signatures | Pass |
 | Kill switch warning appears and goes away by itself, with a simulated kill switch | Pass, within 5 seconds each way |
 | Kill switch warning stays away with Proton VPN on and its kill switch off | Pass |
-| Kill switch warning in the window and the menu bar with Proton VPN's real kill switch | Not tested |
+| Kill switch warning appears in the window with Proton VPN's real kill switch | Pass |
+| The same warning appears in the menu bar | Not tested |
+| Both warnings go away by themselves when the real kill switch is turned off | Not tested |
+| The check that sends no packets notices Proton VPN's real kill switch | Not tested. The window warning can also come from the address check |
 | Clicking through the app by hand, menu bar, open at login, uninstall | Not tested |
 | VoiceOver, keyboard only, larger text, Reduce Motion | Not tested |
 
