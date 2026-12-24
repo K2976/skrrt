@@ -10,6 +10,12 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "local",
+      "path": "SkrrtCore",
+    },
+  ],
   "files": [
     { "kind": "folder", "path": "Skrrt", "target-membership": [ "Skrrt" ] },
     {
@@ -60,6 +66,12 @@
           "relative-path": "Library/SystemExtensions",
         },
       ],
+      "package-product-members": [
+        {
+          "product-name": "SkrrtCore",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
@@ -97,6 +109,12 @@
         "compile-sources",
         "frameworks",
         "resources",
+      ],
+      "package-product-members": [
+        {
+          "product-name": "SkrrtCore",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "CODE_SIGN_ENTITLEMENTS": "SkrrtExtension/SkrrtExtension.entitlements",

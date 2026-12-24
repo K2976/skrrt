@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds Skrrt, copies it to /Applications and opens it.
 #   Scripts/build.sh          signed build, needs a team chosen in Xcode
-#   Scripts/build.sh --check  only checks that everything compiles, without signing or installing
+#   Scripts/build.sh --check  compiles everything and runs the core tests, without signing or installing
 set -e
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
@@ -19,11 +19,22 @@ compile() {
   echo "$scheme built"
 }
 
+test_core() {
+  mkdir -p build/SkrrtCore
+  if ! xcrun swift test --package-path SkrrtCore > build/SkrrtCore/test.log 2>&1; then
+    grep -E 'error:|recorded an issue' build/SkrrtCore/test.log >&2
+    echo "SkrrtCore tests failed. Full log: build/SkrrtCore/test.log" >&2
+    return 1
+  fi
+  echo "SkrrtCore tests passed"
+}
+
 if [ "$1" = "--check" ]; then
   jobs=""
   for scheme in Skrrt ProbeA ProbeB; do
     compile "$scheme" CODE_SIGNING_ALLOWED=NO & jobs="$jobs $!"
   done
+  test_core & jobs="$jobs $!"
   failed=0
   for job in $jobs; do wait "$job" || failed=1; done
   exit "$failed"

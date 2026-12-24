@@ -1,4 +1,5 @@
 import NetworkExtension
+import SkrrtCore
 import os
 
 /// Stage 1: sees every new connection and leaves all of them alone.
@@ -34,14 +35,13 @@ final class TransparentProxyProvider: NETransparentProxyProvider {
     // where returning false means "leave alone" for TCP and UDP.
     override func handleNewFlow(_ flow: NEAppProxyFlow) -> Bool {
         #if DEBUG
-        let app = SourceApp(flow.metaData)
-        let kind = flow is NEAppProxyUDPFlow ? "UDP" : "TCP"
+        let process = SourceApp.process(for: flow.metaData)
         log.debug("""
-            \(kind, privacy: .public) \
-            reported=\(app.reportedID, privacy: .public) \
-            signing=\(app.signingID ?? "none", privacy: .public) \
-            team=\(app.teamID ?? "none", privacy: .public) \
-            path=\(app.path ?? "none", privacy: .public)
+            \(flow is NEAppProxyUDPFlow ? "UDP" : "TCP", privacy: .public) \
+            reported=\(flow.metaData.sourceAppSigningIdentifier, privacy: .public) \
+            process=\(process?.identity.rawValue ?? "unknown", privacy: .public) \
+            app=\(process?.enclosingApp?.rawValue ?? "none", privacy: .public) \
+            role=\(process.map { "\($0.role)" } ?? "unknown", privacy: .public)
             """)
         #endif
         return false
