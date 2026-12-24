@@ -17,3 +17,20 @@ An app opens a connection. Our extension sees it, checks the rule for that app, 
 - **SkrrtExtension**: a system extension that sees new TCP and UDP connections.
 - **SkrrtCore**: a Swift package with the rules and decisions. It does no networking, so every decision can be unit tested.
 - **Probes**: two small test apps that show which IP address they get. They are never shipped.
+
+## How to turn Skrrt off
+
+**In the app:** press "Turn everything off". It stops the extension and disables it, so all apps go back to the usual macOS route.
+
+**If the app is broken, on macOS 15 or later:**
+
+1. Open System Settings > General > Login Items & Extensions.
+2. Scroll down to Network Extensions and click the info button.
+3. Turn off Skrrt.
+
+**If the app is broken, on macOS 13 or 14:**
+
+1. Open System Settings > Network > VPN & Filters.
+2. Under Filters & Proxies, select Skrrt and remove it.
+
+On any version you can also move Skrrt from Applications to the Trash. macOS then offers to remove its extension.

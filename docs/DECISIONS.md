@@ -9,3 +9,34 @@
 - **What:** `MACOSX_DEPLOYMENT_TARGET` is 13.0 at project level, not per target.
 - **Why:** every new target gets it by itself, so no target can be forgotten.
 - **Other option:** set it in each target.
+
+## Ask the kernel for the route instead of reading interface lists
+- **What:** to find the VPN, we ask which interface the kernel would use for one address in each half of IPv4, and one in IPv6. No packets are sent.
+- **Why:** idle `utun` interfaces always hold scoped IPv6 default routes, so a list of interfaces or routes can wrongly say "VPN on". This also covers VPNs that use two half routes.
+- **Other option:** read the full routing table and filter it ourselves.
+
+## App and extension talk through provider messages
+- **What:** the app uses the messages of the Network Extension framework, not its own XPC service.
+- **Why:** macOS only lets the app that contains the extension send them, so there is less to secure.
+- **Other option:** XPC with our own check of the caller's code signature.
+
+## VPN software is recognised by its entitlement
+- **What:** a program signed with a packet tunnel entitlement is never touched.
+- **Why:** it works for VPN apps we have never heard of, and a program without a real signature cannot claim it.
+- **Limit:** VPN apps that do not use Apple's framework need another way. OpenVPN Connect must be checked.
+- **Other option:** a list of known VPN apps.
+
+## The VPN port exception applies only to apps on Normal
+- **What:** UDP ports 500 and 4500 are left alone for apps on Normal, but not for apps on VPN or Block.
+- **Why:** otherwise an app on VPN could reach the internet through Wi-Fi by using those ports while the VPN is off.
+- **Other option:** leave those ports alone for every app.
+
+## Helpers follow the app folder they are in
+- **What:** a helper uses the rule of the outermost app around it, even if someone else signed the helper.
+- **Why:** a rule must cover the whole app. Being inside an app can only add the user's rule, never remove it.
+- **Other option:** match the start of the bundle ID. That would also match unrelated apps, and our own probes.
+
+## Release builds run on Intel and Apple silicon
+- **What:** Release is built for `arm64` and `x86_64`.
+- **Why:** the current Xcode builds only for Apple silicon by default, but macOS 13 also runs on Intel Macs.
+- **Other option:** support Apple silicon only.
