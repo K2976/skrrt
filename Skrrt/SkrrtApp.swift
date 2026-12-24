@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct SkrrtApp: App {
+    @StateObject private var controller = ExtensionController()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(controller)
         }
     }
 }
