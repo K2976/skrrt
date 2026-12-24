@@ -52,7 +52,9 @@ Checked on pictures drawn from the real views, in light and dark mode. The netwo
 | Kill switch warning stays away with Proton VPN on and its kill switch off | Pass |
 | Kill switch warning appears in the window with Proton VPN's real kill switch | Pass |
 | The same warning appears in the menu bar | Not tested |
-| Both warnings go away by themselves when the real kill switch is turned off | Not tested |
+| The window warning is gone after the real kill switch is turned off, and the normal address is back | Pass. Not confirmed that it happened without pressing Refresh |
+| The menu bar warning goes away when the real kill switch is turned off | Not tested |
+| Rules for real apps without the extension: WhatsApp on Block, Brave on VPN | No effect, as expected. WhatsApp still sends. The window says that rules do nothing |
 | The check that sends no packets notices Proton VPN's real kill switch | Not tested. The window warning can also come from the address check |
 | Clicking through the app by hand, menu bar, open at login, uninstall | Not tested |
 | VoiceOver, keyboard only, larger text, Reduce Motion | Not tested |
