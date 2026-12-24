@@ -30,7 +30,10 @@ The DMG link always points to the newest GitHub release, as long as each release
 ## Before launch
 
 1. `node check.mjs --launch` passes. It fails while a placeholder is left.
-2. If there is no App Store listing yet, delete the two links marked `APP STORE` in `index.html`. If there is one, use Apple's official badge.
+2. If the app has an App Store listing, use Apple's official badge for the two links. If not, delete:
+   - the two links marked `APP STORE` in `index.html`
+   - the sentence marked `APP STORE` in `privacy.html`
+   - the `/app-store` block in `vercel.json`
 3. The DMG is signed and notarized, and `/download` really downloads it.
 4. The app does what the page says. Check these against `docs/TEST_RESULTS.md`:
    - An app on VPN gets no internet when the VPN is off.
