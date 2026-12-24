@@ -71,11 +71,27 @@ if (document.documentElement.classList.contains("motion")) {
   const demo = find("#demo"), rows = [...demo.querySelectorAll("fieldset")];
   const shown = new Map(rows.map((row) => [row, row.dataset.road]));
 
-  function trip(row, delay = 0) {
-    const small = row.querySelector(".mini"), gate = row.querySelector(".gate");
-    if (small.getAnimations().length) small.getAnimations().forEach((a) => a.cancel());
-    const stop = getComputedStyle(small).left;
-    const free = row.dataset.road === "open" || row.dataset.road === "tunnel";
+  async function trip(row, delay = 0) {
+    const small = row.querySelector(".mini"), gate = row.querySelector(".gate"), tunnel = row.querySelector(".tunnel");
+    for (const part of [small, gate, tunnel]) part.getAnimations().forEach((a) => a.cancel());
+    const kind = row.dataset.road, stop = getComputedStyle(small).left;
+    row.classList.toggle("arriving", kind === "tunnel");
+
+    if (kind === "tunnel") {
+      // Stop where the tunnel hides the car and its plate, change there, drive out.
+      const plate = parseFloat(getComputedStyle(small, "::before").width) || 0;
+      const inside = tunnel.offsetLeft + (tunnel.offsetWidth - small.offsetWidth + (plate && plate + 20)) / 2 + "px";
+      const enter = small.animate({ left: ["-3rem", inside] }, { duration: 750, delay, fill: "both", easing: "cubic-bezier(.4,.1,.5,1)" });
+      if (!(await enter.finished.catch(() => null))) return; // a newer trip took over
+      row.classList.remove("arriving");
+      const flash = { background: "#ffc21a", color: "#000" }, dark = { background: "#000", color: "#ffc21a" };
+      tunnel.animate([dark, flash, dark, flash, dark], { duration: 460 });
+      small.animate({ left: [inside, stop] }, { duration: 850, delay: 300, fill: "backwards", easing: "cubic-bezier(.5,0,.25,1)" });
+      enter.cancel();
+      return;
+    }
+
+    const free = kind === "open";
     small.animate({ left: ["-3rem", stop] }, {
       duration: free ? 1250 : 700,
       delay,

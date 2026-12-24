@@ -117,6 +117,8 @@ h1 .skidding { font-stretch: 150%; }
 
 .store { position: absolute; }
 .brake { opacity: var(--brake, 1); }
+.body { fill: var(--body, #fff); }
+.stripes { fill: var(--stripes, var(--paint)); }
 
 .skid { --scale: 1; position: relative; margin-top: 1rem; height: calc(322px * var(--scale)); }
 .skid svg {
@@ -240,7 +242,32 @@ h1 .skidding { font-stretch: 150%; }
   background: linear-gradient(90deg, var(--paint) 55%, transparent 0) 0 50% / 1.4rem 2px repeat-x var(--asphalt);
 }
 .mini { position: absolute; top: 0.35rem; left: calc(100% - 3.1rem); width: 2.6rem; height: 1.4rem; }
-.mini svg { display: block; width: 100%; height: 100%; }
+.mini svg { display: block; position: relative; width: 100%; height: 100%; }
+/* The number plate is the address that sites see. */
+.mini::before {
+  content: "Your IP";
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 0.55rem);
+  padding: 0.2rem 0.35rem 0.05rem;
+  border-radius: 0.2rem;
+  background: #fff;
+  color: #000;
+  font: 800 0.75rem/1.1 var(--sign);
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+/* Out of the tunnel: new colour, new plate, and a shell around the car. */
+[data-road="tunnel"]:not(.arriving) .mini { --body: var(--paint); --stripes: #000; }
+[data-road="tunnel"]:not(.arriving) .mini::before { content: "VPN’s IP"; background: var(--paint); }
+[data-road="tunnel"]:not(.arriving) .mini::after {
+  content: "";
+  position: absolute;
+  inset: -0.2rem -0.3rem;
+  border: 2px solid var(--paint);
+  border-radius: 99rem;
+}
+[data-road="closed"] .mini::before, [data-road="blocked"] .mini::before { display: none; }
 .tunnel, .gate { position: absolute; display: none; }
 .tunnel {
   inset: 0 auto 0 34%;
@@ -615,6 +642,7 @@ footer .page > :first-child { flex: 1 1 24rem; max-width: 40rem; margin-right: a
   .skid { --scale: 0.6; }
   .window fieldset { grid-template-columns: 2.75rem minmax(0, 1fr); gap: 0.75rem 0.9rem; }
   .choice { grid-column: 1 / -1; }
+  .mini::before { display: none; }
   .choice span { padding-inline: 0.1rem; font-size: min(1rem, 4.4vw); }
   .route ol { --strip: min(4.5rem, 19vw); padding-left: calc(var(--strip) + 1.1rem); }
   .route li::before { left: calc(-1.1rem - var(--strip)); font-size: min(3rem, 13vw); }
