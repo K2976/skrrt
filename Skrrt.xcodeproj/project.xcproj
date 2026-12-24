@@ -18,6 +18,7 @@
   ],
   "files": [
     { "kind": "folder", "path": "Skrrt", "target-membership": [ "Skrrt" ] },
+    { "kind": "folder", "path": "Shared", "target-membership": [ "Skrrt", "SkrrtExtension" ] },
     {
       "kind": "folder",
       "path": "SkrrtExtension",

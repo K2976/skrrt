@@ -1,14 +1,14 @@
 import Darwin
 
 /// Which interfaces hold the main routes right now. Never store this: ask again after every network change.
-struct MainRoutes: Equatable {
+nonisolated struct MainRoutes: Equatable {
     /// The tunnel that holds the whole IPv4 internet, or nil if no VPN is on.
     let tunnel: String?
     /// False when IPv6 would leave outside the tunnel or has no route.
     let tunnelHasIPv6: Bool
 }
 
-enum RouteFinder {
+nonisolated enum RouteFinder {
     // One address in each half of IPv4, because some VPNs add 0.0.0.0/1 and 128.0.0.0/1
     // instead of replacing the default route.
     private static let lowerHalf = "9.9.9.9"

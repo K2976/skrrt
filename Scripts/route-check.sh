@@ -6,5 +6,5 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Develope
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 xcrun swiftc -target "$(uname -m)-apple-macos13.0" -o "$out/route-check" \
-  Scripts/route-check/main.swift SkrrtExtension/RouteFinder.swift
+  Scripts/route-check/main.swift Shared/*.swift
 "$out/route-check"

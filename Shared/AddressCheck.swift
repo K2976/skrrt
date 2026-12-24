@@ -1,0 +1,59 @@
+import Foundation
+import Network
+
+/// Asks a public service which IP address it sees, over a connection tied to one interface.
+nonisolated enum AddressCheck {
+    static let service = "Cloudflare (1.1.1.1)"
+
+    struct Answer: Equatable, Sendable {
+        let ip: String
+        let country: String
+    }
+
+    static func run(host: String = "1.1.1.1", through interface: NWInterface?) async -> Answer? {
+        let queue = DispatchQueue(label: "address-check")
+        let tls = NWProtocolTLS.Options()
+        sec_protocol_options_set_tls_server_name(tls.securityProtocolOptions, "one.one.one.one")
+        let parameters = NWParameters(tls: tls)
+        parameters.requiredInterface = interface
+        let connection = NWConnection(host: NWEndpoint.Host(host), port: 443, using: parameters)
+        defer { connection.cancel() }
+
+        let reply: Data? = await withCheckedContinuation { continuation in
+            // Everything here runs on one queue, so the first result wins.
+            nonisolated(unsafe) var waiting: CheckedContinuation<Data?, Never>? = continuation
+            @Sendable func finish(_ data: Data?) { waiting?.resume(returning: data); waiting = nil }
+            @Sendable func read(_ soFar: Data) {
+                connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, done, error in
+                    let all = soFar + (data ?? Data())
+                    if done || error != nil || all.count > 65_536 { finish(all) } else { read(all) }
+                }
+            }
+            connection.stateUpdateHandler = { if case .failed = $0 { finish(nil) } }
+            connection.start(queue: queue)
+            let request = "GET /cdn-cgi/trace HTTP/1.1\r\nHost: one.one.one.one\r\nConnection: close\r\n\r\n"
+            connection.send(content: Data(request.utf8), completion: .contentProcessed { if $0 != nil { finish(nil) } })
+            read(Data())
+            queue.asyncAfter(deadline: .now() + 6) { finish(nil) }
+        }
+
+        let lines = String(decoding: reply ?? Data(), as: UTF8.self).split(whereSeparator: \.isNewline)
+        guard let ip = lines.first(where: { $0.hasPrefix("ip=") })?.dropFirst(3) else { return nil }
+        let country = lines.first { $0.hasPrefix("loc=") }?.dropFirst(4) ?? "?"
+        return Answer(ip: String(ip), country: String(country))
+    }
+
+    /// The interfaces macOS would use now, best first.
+    static func interfaces(withoutTunnels: Bool = false) async -> [NWInterface] {
+        let monitor = withoutTunnels ? NWPathMonitor(prohibitedInterfaceTypes: [.other, .loopback]) : NWPathMonitor()
+        defer { monitor.cancel() }
+        return await withCheckedContinuation { continuation in
+            nonisolated(unsafe) var waiting: CheckedContinuation<[NWInterface], Never>? = continuation
+            monitor.pathUpdateHandler = { path in
+                waiting?.resume(returning: path.availableInterfaces)
+                waiting = nil
+            }
+            monitor.start(queue: DispatchQueue(label: "interfaces"))
+        }
+    }
+}
